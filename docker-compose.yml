@@ -1,0 +1,22 @@
+services:
+  backfill:
+    build: ./hub
+    entrypoint: ["/usr/local/bin/nodesim", "-config", "/etc/gridnest/gridnest.yaml", "-backfill-db", "/data/gridnest.db", "-backfill-days", "7", "-backfill-only"]
+    volumes: [data:/data]
+    profiles: [demo]
+    restart: "no"
+
+  hub:
+    build: ./hub
+    ports: ["8080:8080", "1883:1883"]
+    volumes: [data:/data]
+
+  sim:
+    build: ./hub
+    entrypoint: ["/usr/local/bin/nodesim", "-config", "/etc/gridnest/gridnest.yaml", "-broker", "tcp://hub:1883"]
+    depends_on: [hub]
+    profiles: [demo]
+    restart: unless-stopped
+
+volumes:
+  data:

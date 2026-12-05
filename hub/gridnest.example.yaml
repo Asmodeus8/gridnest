@@ -1,0 +1,108 @@
+site:
+  name: Lekki duplex
+  timezone: Africa/Lagos
+  tariff: 209.5
+  currency: NGN
+  capacity:
+    grid: 7000
+    generator: 3500
+    inverter: 4200
+
+policy:
+  shed_at: 0.9
+  restore_at: 0.75
+  restore_hold: 2m
+  soc_shed_heavy: 60
+  soc_shed_comfort: 35
+  soc_hysteresis: 5
+  no_heavy_on: [generator]
+
+mqtt:
+  listen: ":1883"
+  users:
+    node-kitchen: change-me
+    node-living: change-me
+    node-utility: change-me
+    gridnest-sim: change-me
+
+http:
+  listen: ":8080"
+
+source_node: node-utility
+retention_days: 90
+
+loads:
+  - id: fridge
+    name: Fridge
+    node: node-kitchen
+    channel: 0
+    priority: essential
+    rated_w: 180
+  - id: freezer
+    name: Chest freezer
+    node: node-kitchen
+    channel: 1
+    priority: essential
+    rated_w: 220
+  - id: microwave
+    name: Microwave
+    node: node-kitchen
+    channel: 2
+    priority: heavy
+    rated_w: 1200
+    trip_w: 1600
+  - id: lights
+    name: Lighting
+    node: node-living
+    channel: 0
+    priority: essential
+    rated_w: 140
+  - id: tv
+    name: TV & decoder
+    node: node-living
+    channel: 1
+    priority: comfort
+    rated_w: 220
+  - id: ac-living
+    name: Living room AC
+    node: node-living
+    channel: 2
+    priority: heavy
+    rated_w: 1500
+    trip_w: 2200
+  - id: pump
+    name: Borehole pump
+    node: node-utility
+    channel: 0
+    priority: heavy
+    rated_w: 1100
+    schedule:
+      - on: "06:00"
+        off: "07:00"
+      - on: "18:30"
+        off: "19:15"
+  - id: heater
+    name: Water heater
+    node: node-utility
+    channel: 1
+    priority: heavy
+    rated_w: 1500
+    schedule:
+      - days: [mon, tue, wed, thu, fri]
+        on: "05:15"
+        off: "06:15"
+      - days: [sat, sun]
+        on: "07:00"
+        off: "08:30"
+  - id: router
+    name: Router & CCTV
+    node: node-utility
+    channel: 2
+    priority: essential
+    rated_w: 60
+  - id: iron
+    name: Laundry sockets
+    node: node-utility
+    channel: 3
+    priority: comfort
+    rated_w: 1000
