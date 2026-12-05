@@ -1,0 +1,77 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  hub:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: hub
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: hub/go.mod
+          cache-dependency-path: hub/go.sum
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test -race -count=1 ./...
+      - name: cross-compile for Raspberry Pi
+        run: |
+          GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -o /tmp/gridnest-arm64 ./cmd/gridnest
+          GOOS=linux GOARCH=arm GOARM=7 CGO_ENABLED=0 go build -o /tmp/gridnest-armv7 ./cmd/gridnest
+          file /tmp/gridnest-arm64 /tmp/gridnest-armv7
+
+  firmware-host-tests:
+    runs-on: ubuntu-latest
+    container: espressif/idf:v6.0
+    steps:
+      - uses: actions/checkout@v4
+      - run: make -C firmware/node/test/host test
+
+  firmware-build:
+    runs-on: ubuntu-latest
+    container: espressif/idf:v6.0
+    steps:
+      - uses: actions/checkout@v4
+      - name: build esp32
+        shell: bash
+        run: |
+          . $IDF_PATH/export.sh >/dev/null
+          cd firmware/node
+          idf.py -B build/esp32 build
+          idf.py -B build/esp32 size
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gridnest-node-esp32
+          path: |
+            firmware/node/build/esp32/gridnest-node.bin
+            firmware/node/build/esp32/bootloader/bootloader.bin
+            firmware/node/build/esp32/partition_table/partition-table.bin
+            firmware/node/build/esp32/ota_data_initial.bin
+            firmware/node/build/esp32/flash_args
+
+  qemu-e2e:
+    runs-on: ubuntu-latest
+    needs: [hub, firmware-host-tests]
+    steps:
+      - uses: actions/checkout@v4
+      - name: build hub image
+        run: docker build -t gridnest-hub hub
+      - name: start hub
+        run: |
+          docker run -d --name hub \
+            -v "$PWD/firmware/node/test/qemu/gridnest.yaml:/etc/gridnest/gridnest.yaml:ro" \
+            --tmpfs /data:uid=65532 gridnest-hub
+      - name: firmware in QEMU against the hub
+        run: |
+          docker run --rm --network container:hub -v "$PWD/firmware/node:/w" -w /w espressif/idf:v6.0 bash -c '
+            . $IDF_PATH/export.sh >/dev/null
+            idf.py -B build/qemu -D SDKCONFIG=build/qemu/sdkconfig -D "SDKCONFIG_DEFAULTS=sdkconfig.defaults;sdkconfig.qemu" build >/dev/null
+            bash test/qemu/run.sh'
+      - if: failure()
+        run: docker logs hub | tail -100

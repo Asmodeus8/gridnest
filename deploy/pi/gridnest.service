@@ -1,0 +1,21 @@
+[Unit]
+Description=gridnest energy hub
+After=network-online.target time-sync.target
+Wants=network-online.target
+
+[Service]
+User=gridnest
+Group=gridnest
+ExecStart=/usr/local/bin/gridnest -config /etc/gridnest/gridnest.yaml -data /var/lib/gridnest
+Restart=always
+RestartSec=3
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/gridnest
+LimitNOFILE=4096
+MemoryMax=256M
+
+[Install]
+WantedBy=multi-user.target

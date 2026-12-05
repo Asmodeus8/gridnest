@@ -1,0 +1,13 @@
+site:
+  name: QEMU bench
+  timezone: Africa/Lagos
+  capacity: {grid: 3000, inverter: 1200, generator: 2000}
+policy:
+  restore_hold: 30s
+  no_heavy_on: [generator]
+source_node: node-qemu
+loads:
+  - {id: fridge, name: Fridge, node: node-qemu, channel: 0, priority: essential, rated_w: 150}
+  - {id: tv, name: TV, node: node-qemu, channel: 1, priority: comfort, rated_w: 220}
+  - {id: kettle, name: Kettle, node: node-qemu, channel: 2, priority: heavy, rated_w: 1200, trip_w: 2000}
+  - {id: router, name: Router, node: node-qemu, channel: 3, priority: essential, rated_w: 60}

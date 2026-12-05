@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+  <rect width="960" height="560" rx="14" fill="#151a1f"/>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#a3adb7"/></marker>
+  </defs>
+  <g fill="none" stroke-width="1.5">
+    <rect x="360" y="170" width="220" height="230" rx="10" stroke="#f2b84b" fill="#1b2128"/>
+    <rect x="40" y="60" width="230" height="120" rx="10" stroke="#323c46" fill="#1b2128"/>
+    <rect x="40" y="230" width="230" height="150" rx="10" stroke="#323c46" fill="#1b2128"/>
+    <rect x="40" y="420" width="230" height="100" rx="10" stroke="#323c46" fill="#1b2128"/>
+    <rect x="680" y="60" width="240" height="190" rx="10" stroke="#323c46" fill="#1b2128"/>
+    <rect x="680" y="300" width="240" height="220" rx="10" stroke="#323c46" fill="#1b2128"/>
+  </g>
+  <g fill="#eef1f3" font-weight="600" font-size="15">
+    <text x="380" y="198">ESP32-WROOM-32</text>
+    <text x="58" y="86">Mains PSU</text>
+    <text x="58" y="256">PZEM-004T v3.0 × 4</text>
+    <text x="58" y="446">Mains sense × 2</text>
+    <text x="698" y="86">Relay / SSR stage × 4</text>
+    <text x="698" y="326">Loads (one CT per circuit)</text>
+  </g>
+  <g fill="#a3adb7">
+    <text x="58" y="110">HLK-PM05, 230 V AC → 5 V</text>
+    <text x="58" y="130">5 V → AMS1117 → 3.3 V</text>
+    <text x="58" y="150">Fused L, MOV across L–N</text>
+    <text x="58" y="280">Modbus-RTU, 9600 8N1, shared bus</text>
+    <text x="58" y="300">Addresses 0x01–0x04</text>
+    <text x="58" y="320">TTL side powered from 3.3 V</text>
+    <text x="58" y="340">100 A split-core CT per circuit</text>
+    <text x="58" y="360">V, I, P, Wh, Hz, PF per read</text>
+    <text x="58" y="470">H11AA1 AC opto, 2 × 100 kΩ 1 W</text>
+    <text x="58" y="490">grid feed and generator feed</text>
+    <text x="58" y="508">10 kΩ pull-up to 3.3 V</text>
+    <text x="380" y="226">GPIO17  UART2 TX</text>
+    <text x="380" y="246">GPIO16  UART2 RX</text>
+    <text x="380" y="270">GPIO26 / 27 / 25 / 33  relays</text>
+    <text x="380" y="294">GPIO34  grid sense (falling edge)</text>
+    <text x="380" y="314">GPIO35  generator sense</text>
+    <text x="380" y="338">GPIO2   status LED</text>
+    <text x="380" y="362">UART0   console (set / show)</text>
+    <text x="380" y="384">Wi-Fi   MQTT → Pi hub :1883</text>
+    <text x="698" y="110">ULN2803 drivers, flyback diodes</text>
+    <text x="698" y="130">Comfort loads: 10 A relays</text>
+    <text x="698" y="150">Heavy loads (AC, heater, pump):</text>
+    <text x="698" y="168">relay drives a 25 A contactor coil</text>
+    <text x="698" y="190">Failsafe pattern kept in NVS,</text>
+    <text x="698" y="208">applied at boot and after 60 s</text>
+    <text x="698" y="230">without the hub</text>
+    <text x="698" y="350">ch0  fridge / freezer   (essential)</text>
+    <text x="698" y="372">ch1  TV &amp; decoder       (comfort)</text>
+    <text x="698" y="394">ch2  AC / microwave      (heavy)</text>
+    <text x="698" y="416">ch3  router &amp; CCTV      (essential)</text>
+    <text x="698" y="448">Trip limit per channel from hub;</text>
+    <text x="698" y="468">two readings over it opens the relay</text>
+    <text x="698" y="496">Inverter output feeds all four</text>
+  </g>
+  <g stroke="#a3adb7" stroke-width="1.5" fill="none" marker-end="url(#a)">
+    <path d="M270 120 H315 V200 H356"/>
+    <path d="M356 236 H315 V300 H274"/>
+    <path d="M274 470 H330 V304 H356"/>
+    <path d="M580 266 H630 V150 H676"/>
+    <path d="M800 250 V296"/>
+  </g>
+  <g fill="#6f7b87" font-size="11.5">
+    <text x="322" y="165">3.3 V</text>
+    <text x="322" y="275">TX/RX</text>
+    <text x="337" y="420">edges</text>
+    <text x="596" y="258">GPIO</text>
+    <text x="808" y="280">switched L</text>
+  </g>
+  <text x="40" y="38" fill="#f2b84b" font-size="17" font-weight="650">gridnest node — wiring</text>
+</svg>

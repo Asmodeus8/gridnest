@@ -1,0 +1,40 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: hub/go.mod
+          cache-dependency-path: hub/go.sum
+      - name: hub binaries
+        working-directory: hub
+        run: |
+          for t in linux/arm64 linux/arm/7 linux/amd64; do
+            IFS=/ read os arch arm <<<"$t"
+            out=../dist/gridnest-$os-$arch${arm:+v$arm}
+            GOOS=$os GOARCH=$arch GOARM=$arm CGO_ENABLED=0 go build -trimpath \
+              -ldflags "-s -w -X main.version=${GITHUB_REF_NAME}" -o "$out" ./cmd/gridnest
+          done
+      - name: node firmware
+        run: |
+          docker run --rm -e GITHUB_REF_NAME -v "$PWD:/src" -w /src/firmware/node espressif/idf:v6.0 bash -c '
+            . $IDF_PATH/export.sh >/dev/null
+            echo "${GITHUB_REF_NAME#v}" > version.txt
+            idf.py -B build/esp32 build >/dev/null
+            cd build/esp32 && esptool.py --chip esp32 merge_bin -o ../../../../dist/gridnest-node-esp32-full.bin @flash_args
+            cp gridnest-node.bin ../../../../dist/gridnest-node-esp32-ota.bin'
+      - run: cd dist && sha256sum * > SHA256SUMS
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true

@@ -1,0 +1,96 @@
+menu "gridnest node"
+
+    config GRIDNEST_NODE_ID
+        string "Node id (also the MQTT username)"
+        default "node-kitchen"
+
+    config GRIDNEST_MQTT_URI
+        string "Hub MQTT URI"
+        default "mqtt://gridnest.local:1883"
+
+    config GRIDNEST_MQTT_PASSWORD
+        string "MQTT password"
+        default ""
+
+    choice GRIDNEST_NET
+        prompt "Network"
+        default GRIDNEST_NET_WIFI
+        config GRIDNEST_NET_WIFI
+            bool "Wi-Fi station"
+        config GRIDNEST_NET_OPENETH
+            bool "OpenCores Ethernet (QEMU)"
+    endchoice
+
+    config GRIDNEST_WIFI_SSID
+        string "Wi-Fi SSID"
+        default ""
+        depends on GRIDNEST_NET_WIFI
+
+    config GRIDNEST_WIFI_PASSWORD
+        string "Wi-Fi password"
+        default ""
+        depends on GRIDNEST_NET_WIFI
+
+    config GRIDNEST_CHANNELS
+        int "Relay channels"
+        range 1 4
+        default 4
+
+    config GRIDNEST_RELAY_GPIOS
+        string "Relay GPIOs, comma separated"
+        default "26,27,25,33"
+
+    config GRIDNEST_RELAY_ACTIVE_LOW
+        bool "Relay inputs are active low"
+        default n
+
+    config GRIDNEST_METER_SIM
+        bool "Simulate PZEM meters (no hardware)"
+        default n
+
+    config GRIDNEST_PZEM_UART
+        int "PZEM UART port"
+        default 2
+
+    config GRIDNEST_PZEM_TX
+        int "PZEM TX GPIO"
+        default 17
+
+    config GRIDNEST_PZEM_RX
+        int "PZEM RX GPIO"
+        default 16
+
+    config GRIDNEST_PZEM_BASE_ADDR
+        int "Modbus address of channel 0 meter"
+        range 1 247
+        default 1
+
+    config GRIDNEST_SOURCE_SENSE
+        bool "Report supply source from opto-isolated mains inputs"
+        default n
+
+    config GRIDNEST_GRID_SENSE_GPIO
+        int "Grid sense GPIO"
+        default 34
+
+    config GRIDNEST_GEN_SENSE_GPIO
+        int "Generator sense GPIO"
+        default 35
+
+    config GRIDNEST_LED_GPIO
+        int "Status LED GPIO"
+        default 2
+
+    config GRIDNEST_FAILSAFE_S
+        int "Seconds without the hub before failsafe"
+        default 60
+
+    config GRIDNEST_METER_PERIOD_MS
+        int "Meter poll period (ms)"
+        default 2000
+
+    config GRIDNEST_PUBLISH_PERIOD_MS
+        int "Meter publish period (ms)"
+        default 5000
+
+endmenu
