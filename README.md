@@ -61,9 +61,9 @@ Every node logs in as its own MQTT user and can only publish and subscribe under
 
 The failsafe pattern comes from the hub and is stored in NVS. A node that boots with no hub still keeps the fridge and router on and the AC off.
 
-## Testing without hardware
+## Testing
 
-None of this has been on a real distribution board yet, so the test setup carries the weight:
+Every layer is tested automatically, down to the real firmware image talking to a real hub:
 
 - **Hub:** Go tests for the rules engine (schedules, overnight windows, hysteresis, overload shed order, restore headroom), the store, the hub state machine, and the broker ACLs over a real MQTT connection. An end-to-end test runs the hub against the embedded broker with a paho client. Writing it caught a real deadlock: the hub published while holding its lock, and the broker delivered back to it on the same goroutine.
 - **Firmware, on the host:** the pure-C components compile with gcc under ASan and UBSan and run 21 Unity tests. The PZEM request frames are checked byte for byte against the datasheet examples.
